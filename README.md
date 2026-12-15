@@ -1,36 +1,28 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# TokenLens
 
-## Getting Started
+TokenLens is a planned LLM cost optimization platform. Day 1 provides the engineering foundation. The home page still displays the Next.js starter.
 
-First, run the development server:
+## Run locally
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+Use Node.js 22.18 or later in the 22.x line and npm. From the directory containing package.json, run `npm ci` and `npm run dev`. Open http://localhost:3000.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+No environment values are required. The empty LLM_API_KEY in .env.example reserves a possible server-side integration. Keep real values in .env.local and out of Git.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Checks
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command | Purpose |
+| --- | --- |
+| npm run lint | Check Next.js and TypeScript conventions |
+| npm run type-check | Generate route types and run strict TypeScript without emitting JS |
+| npm test | Run Vitest once in Node |
+| npm run build | Create the production build |
 
-## Learn More
+GitHub Actions runs the first three checks on pull requests and pushes to main.
 
-To learn more about Next.js, take a look at the following resources:
+## Current scope
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The repository includes Tailwind and shadcn/ui configuration, Lucide icons and Recharts dependencies, a class merging helper, and a tested Zod token-count schema. There are no provider calls, prices, cost estimates or dashboards.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Planned work
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+See [ARCHITECTURE.md](ARCHITECTURE.md) for the proposed calculation and presentation flow. See [AGENTS.md](AGENTS.md) for contribution rules.

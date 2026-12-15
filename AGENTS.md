@@ -15,3 +15,12 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## TokenLens engineering rules
+
+- Use npm and include package-lock.json with dependency changes. Keep strict TypeScript enabled. Validate untrusted values with Zod before passing them to typed code.
+- Keep routes thin and use Server Components by default. Isolate interactive charts in small Client Components. Keep shared UI in src/components/ui.
+- Keep src/engine pure. Use deterministic arithmetic for every financial result, with explicit units, precision and rounding rules. Never delegate calculations to an LLM.
+- Keep network and secret access in server-only services. Never put keys in NEXT_PUBLIC_ variables, client imports, serialized props, logs or fixtures.
+- Require a source, effective date, currency and units before adding pricing records. Never invent data or claim unimplemented features.
+- Test boundaries and failure cases beside the code. Run npm run lint, npm run type-check, npm test and npm run build before handoff.
