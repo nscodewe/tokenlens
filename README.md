@@ -21,7 +21,9 @@ GitHub Actions runs the first three checks on pull requests and pushes to main.
 
 ## Current scope
 
-The landing page at `/` includes four expandable examples and an FAQ. All figures are illustrative. `/analyzer` links back to the sample report and accepts no workload data. There are no live provider integrations, pricing records or cost calculations.
+The landing page at `/` includes four expandable examples and an FAQ. All figures are illustrative. `/analyzer` links back to the sample report and accepts no workload data.
+
+The offline TypeScript engine validates workloads, compares 19 model endpoints and reports independent savings separately from Meterline's hypothetical commitment. It has no network or API key dependency. See [tariffs](PRICING_SOURCES.md), [quality judgments](MODEL_TIERS.md), [engine usage](ARCHITECTURE.md#engine-contract) and [tests](TESTS.md).
 
 See [LANDING_COPY.md](LANDING_COPY.md) for the landing page text and a clearly marked mock social proof block for review. Provider marks come from [Lobe Icons](https://github.com/lobehub/lobe-icons) and are included with their [license](public/providers/LICENSE.txt).
 
@@ -35,4 +37,4 @@ See [LANDING_COPY.md](LANDING_COPY.md) for the landing page text and a clearly m
 
 ## Planned work
 
-See [ARCHITECTURE.md](ARCHITECTURE.md) for the proposed calculation and presentation flow. See [AGENTS.md](AGENTS.md) for contribution rules.
+See [ARCHITECTURE.md](ARCHITECTURE.md) for the calculation flow and planned integration. See [AGENTS.md](AGENTS.md) for contribution rules.
