@@ -2,56 +2,43 @@
 @import "tw-animate-css";
 
 :root {
+  color-scheme: dark;
+  --background: #0b101b;
+  --foreground: #f7f8ff;
+  --card: #161d2b;
+  --primary: #6366f1;
+  /* Darken the control fill slightly to keep white labels above 4.5:1. */
+  --action: #595ce1;
+  --savings: #10b981;
+  --muted-foreground: #acb7cc;
+  --border: #2a3345;
+  --ring: #a5b4fc;
   --radius: 0.625rem;
-  --background: hsl(0 0% 100%);
-  --foreground: hsl(0 0% 4%);
-  --card: hsl(0 0% 100%);
-  --popover: hsl(0 0% 100%);
-  --primary: hsl(0 0% 10%);
-  --primary-foreground: hsl(0 0% 98%);
-  --secondary: hsl(0 0% 96%);
-  --secondary-foreground: hsl(0 0% 10%);
-  --muted: hsl(0 0% 96%);
-  --muted-foreground: hsl(0 0% 43%);
-  --accent: hsl(0 0% 96%);
-  --accent-foreground: hsl(0 0% 10%);
-  --destructive: hsl(0 75% 48%);
-  --border: hsl(0 0% 90%);
-  --input: hsl(0 0% 90%);
-  --ring: hsl(0 0% 55%);
-  --card-foreground: hsl(0 0% 4%);
-  --popover-foreground: hsl(0 0% 4%);
-  --chart-1: hsl(0 0% 25%);
-  --chart-2: hsl(0 0% 35%);
-  --chart-3: hsl(0 0% 45%);
-  --chart-4: hsl(0 0% 55%);
-  --chart-5: hsl(0 0% 65%);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
-  --color-popover: var(--popover);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--card);
+  --color-popover-foreground: var(--foreground);
   --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
+  --color-action: var(--action);
+  --color-primary-foreground: #fff;
+  --color-savings: var(--savings);
+  --color-secondary: #202a3c;
+  --color-secondary-foreground: var(--foreground);
+  --color-muted: #121927;
   --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
+  --color-accent: #252d4d;
+  --color-accent-foreground: #c7d2fe;
+  --color-destructive: #fb7185;
   --color-border: var(--border);
-  --color-input: var(--input);
+  --color-input: var(--border);
   --color-ring: var(--ring);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
+  --color-chart-1: #8586ff;
+  --color-chart-2: var(--savings);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -60,40 +47,54 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-  --background: hsl(0 0% 4%);
-    --foreground: hsl(0 0% 98%);
-    --card: hsl(0 0% 10%);
-    --popover: hsl(0 0% 10%);
-    --primary: hsl(0 0% 92%);
-    --primary-foreground: hsl(0 0% 10%);
-    --secondary: hsl(0 0% 16%);
-    --secondary-foreground: hsl(0 0% 98%);
-    --muted: hsl(0 0% 16%);
-    --muted-foreground: hsl(0 0% 70%);
-    --accent: hsl(0 0% 16%);
-    --accent-foreground: hsl(0 0% 98%);
-    --destructive: hsl(0 75% 65%);
-    --border: hsl(0 0% 20%);
-    --input: hsl(0 0% 24%);
-    --ring: hsl(0 0% 60%);
-    --card-foreground: hsl(0 0% 98%);
-    --popover-foreground: hsl(0 0% 98%);
-    --chart-1: hsl(0 0% 85%);
-    --chart-2: hsl(0 0% 75%);
-    --chart-3: hsl(0 0% 65%);
-    --chart-4: hsl(0 0% 55%);
-    --chart-5: hsl(0 0% 45%);
-  }
-}
-
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
   }
 
   body {
-    @apply bg-background text-foreground font-sans;
+    @apply bg-background font-sans text-foreground;
   }
+
+  :focus-visible {
+    @apply rounded-sm outline-2 outline-offset-4 outline-ring;
+  }
+
+  summary {
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+}
+
+@utility shell {
+  width: min(100% - 2.5rem, 75rem);
+  margin-inline: auto;
+
+  @media (width >= 48rem) {
+    width: min(100% - 6rem, 75rem);
+  }
+}
+
+@utility section-title {
+  @apply text-3xl font-semibold tracking-[-0.045em] sm:text-4xl lg:text-[2.75rem] lg:leading-[1.12];
+}
+
+.report-backdrop::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -5rem -10rem;
+  background:
+    radial-gradient(circle, #8f91ff40 0.8px, transparent 1px) 0 0 / 16px 16px,
+    radial-gradient(ellipse, #6366f126 25%, transparent 70%);
+  mask-image: radial-gradient(ellipse, black 48%, transparent 74%);
+  pointer-events: none;
 }

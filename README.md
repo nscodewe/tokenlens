@@ -1,6 +1,6 @@
 # TokenLens
 
-TokenLens is a planned LLM cost optimization platform. Day 1 provides the engineering foundation. The home page still displays the Next.js starter.
+TokenLens is a free LLM cost optimizer in development for engineers and founders who pay for model APIs. The landing page lets visitors explore a sample report and compare four ways to reduce spend before the analyzer is available.
 
 ## Run locally
 
@@ -21,7 +21,17 @@ GitHub Actions runs the first three checks on pull requests and pushes to main.
 
 ## Current scope
 
-The repository includes Tailwind and shadcn/ui configuration, Lucide icons and Recharts dependencies, a class merging helper, and a tested Zod token-count schema. There are no provider calls, prices, cost estimates or dashboards.
+The landing page at `/` includes four expandable examples and an FAQ. All figures are illustrative. `/analyzer` links back to the sample report and accepts no workload data. There are no live provider integrations, pricing records or cost calculations.
+
+See [LANDING_COPY.md](LANDING_COPY.md) for the landing page text and a clearly marked mock social proof block for review. Provider marks come from [Lobe Icons](https://github.com/lobehub/lobe-icons) and are included with their [license](public/providers/LICENSE.txt).
+
+## Decisions
+
+1. We show the cost comparison before asking for any information. Visitors can inspect the format immediately, though the example cannot predict their own savings.
+2. We use a static SVG for the sample trend. It loads without a chart runtime and gives up point-by-point tooltips. A text summary describes the comparison.
+3. We use native disclosures for the opportunities and FAQ. They keep keyboard interaction available without extra JavaScript, at the cost of less control over transitions.
+4. We use a darker shade of indigo on primary buttons so white text stays legible. The original primary color remains in the brand mark and accents.
+5. We keep the mocked social proof in the copy document. The page has fewer trust signals, but visitors can evaluate the report without mistaking a fictional example for a customer endorsement.
 
 ## Planned work
 

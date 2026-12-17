@@ -1,69 +1,33 @@
-import Image from "next/image";
+import { ReportPreview } from "@/components/landing/report-preview";
+import { AnalyzeLink } from "@/components/landing/site-chrome";
+import { Providers, HowItWorks, Features, Faq } from "@/components/landing/sections";
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <main id="main" className="overflow-clip">
+      <section className="shell grid grid-cols-1 items-center gap-12 py-14 sm:py-18 lg:grid-cols-[minmax(0,0.91fr)_minmax(0,1.09fr)] lg:gap-10 lg:py-20 xl:gap-16">
+        <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
+          <p className="flex items-center gap-3 font-mono text-xs font-medium tracking-[0.13em] text-indigo-300 uppercase">
+            <span className="h-0.5 w-7 bg-primary" /> LLM cost intelligence
           </p>
+          <h1 className="mt-6 text-[clamp(2.75rem,11vw,4.5rem)] leading-[1.035] font-semibold tracking-[-0.06em] lg:text-[clamp(3.75rem,5.65vw,5rem)]">
+            Your AI bill<br /> shouldn&apos;t be<br /> <span className="text-chart-1">this high.</span>
+          </h1>
+          <p className="mt-6 mb-8 max-w-[28rem] text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
+            See how TokenLens can match tasks to lower-cost models and flag unused discounts for prompt caching and batch processing.
+          </p>
+          <AnalyzeLink />
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+        <ReportPreview />
+      </section>
+      <Providers />
+      <HowItWorks />
+      <Features />
+      <Faq />
+      <section className="flex flex-col items-center gap-8 border-t bg-muted px-5 py-20 text-center sm:py-24">
+        <h2 className="section-title">Where could you cut your AI bill?</h2>
+        <AnalyzeLink />
+      </section>
+    </main>
   );
 }
