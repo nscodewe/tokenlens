@@ -106,7 +106,7 @@ export function Features() {
 
 const questions = [
   ["How accurate is this?", "The preview uses illustrative figures. Actual savings will depend on your usage, negotiated rates and eligibility for discounts. Check estimates against a recent invoice before making a change."],
-  ["Is my data stored?", "TokenLens saves your draft in this browser when local storage is available. Use Clear all to erase it. Calculations run locally. If you choose AI-assisted entry, we send your description to OpenAI for extraction. Never include secrets."],
+  ["Is my data stored?", "TokenLens saves your draft in this browser when local storage is available. Clear all erases the local draft only. Saving creates a public link showing models, volumes and estimated costs. Email and company details are stored privately if supplied. If you choose AI-assisted entry, we send your description to OpenAI for extraction. Never include secrets."],
   ["Is TokenLens free?", "Yes. Configure workloads and see the full estimate without signing in or entering an email address."],
   ["Will cheaper models reduce quality?", "They can. Test a candidate on your own examples, especially edge cases. Keep the current model for tasks where the alternative misses your quality target."],
   ["How are model prices sourced?", "The analyzer uses a dated snapshot of public provider rates. Each report includes links to pricing sources so you can check for changes."],

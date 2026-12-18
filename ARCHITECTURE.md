@@ -18,7 +18,7 @@ The client editor restores `tokenlens.workloads` after hydration. The version 1 
 
 The live estimate calls the engine's baseline and tariff functions. Submission runs the full optimizer locally. The report adapter converts money into decimal USD strings at full precision and counts into strings where needed. Only bounded relative bar lengths use floating point. Recharts loads with the results and the exact signed amounts remain readable as text. The $50 and $1,000 boundaries use the original integer amounts.
 
-The editor and report use URL fragments for local navigation. Copying a summary, inspecting pricing links and opening consultation guidance work locally. Reports have no public identifier. No report or email is submitted.
+The editor and report use URL fragments for local navigation. Copying a summary, inspecting pricing links and opening consultation guidance work locally. Saving is a separate, explicit action after the results appear.
 
 ## AI-assisted intake
 
@@ -90,10 +90,35 @@ Pass overrides in the second argument. Defaults are scenarios, not measured hit 
 
 Money is bigint in trillionths of a US dollar. Decimal per-million rates are accepted to five decimal places so even the 20% commitment is exact. Round only at display using `formatUsd` (half up, default two decimals). Serialize bigint fields as decimal strings at a future transport boundary. The engine assumes unchanged token counts across tokenizers, ordinary text, no tools, retries, taxes, free quotas, custom contracts or regional surcharges. It evaluates the stated split and eligible batch share, not every possible split or arrival schedule.
 
-## Planned architecture
+## Saving and sharing
 
-Reuse the report presentation data when adding saved reports and a separate sanitized public view.
+```mermaid
+flowchart LR
+  Text --> Intake --> Review
+  Review --> Editor
+  Manual --> Editor
+  Editor --> Engine --> Results
+  Results -->|optional save| API
+  API --> Redis
+  Redis --> Verify[Run engine again]
+  Verify --> RPC[Supabase transaction]
+  RPC --> Reports
+  RPC --> PrivateLeads
+  RPC -->|optional| Resend
+  Reports --> PublicPage
+  Reports --> SocialImage
+```
+
+POST /api/reports accepts at most 64 KiB and 100 lines with a three-second body deadline. Redis allows five valid attempts per IP per ten minutes and three per normalized recipient per hour, enough for corrections while limiting repeated mail. IP trust follows intake. Only keyed digests enter Redis. A failed limit check blocks writes and sends. The server accepts no prices, client savings, names or AI text. It computes the CTA from verified savings and stores follow-up interest only with consent.
+
+A restricted security-definer RPC inserts the versioned decimal-string snapshot and optional private lead atomically. Both tables have RLS with no client policies. Only the server can invoke the RPC or read the public projection. The public route validates the UUID and snapshot, never joins leads and never recalculates past figures. A random link is public, including its preview. Do not put sensitive values in workload statistics. Noindex discourages discovery but cannot prevent forwarding. Deleting a report as database owner cascades to its lead. Records persist until deleted.
+
+Resend receives the recipient and canonical link after commit. Failed or ambiguous mail delivery preserves the link. A timeout during the transaction may leave an unconfirmed save. At 10,000 reports per day, cache immutable snapshots and images with deletion invalidation, move email to a transactional outbox with deduplicated retries, monitor delivery and database capacity, and add edge bot protection.
+
+## Remaining work
+
+Automated alert delivery and scheduling are future features.
 
 The engine must remain independent of React, Next.js, network calls and environment state so identical inputs can be tested and reproduced offline.
 
-The analyzer shows free results. Any future email save must be optional and appear after results. Public reports must exclude email and company name.
+The analyzer shows free results before optional email capture.

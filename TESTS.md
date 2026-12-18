@@ -4,7 +4,7 @@ Run `npm ci` once, then `npm run test` from the repository root. To see individu
 
 ## Inventory
 
-Vitest runs 120 cases across ten files. Parameterized inputs count as separate cases. The suite checks stored prices against local documentation. It cannot detect later changes on provider websites.
+Vitest runs 128 cases across eleven files. Parameterized inputs count as separate cases. The suite checks stored prices against local documentation. It cannot detect later changes on provider websites.
 
 ### src/schemas/token-count.test.ts (10)
 
@@ -104,7 +104,22 @@ Vitest runs 120 cases across ten files. Parameterized inputs count as separate c
 - Ignore spoofed headers outside the Vercel trust boundary and hash addresses.
 - Compare the exact runtime instructions and generated JSON schema with PROMPTS.md.
 
-## Scope
+### src/services/reports.test.ts (8)
+
+Run `npm run test -- src/services/reports.test.ts`. These are local tests with mocked HTTP.
+
+- Recompute exact example savings and exclude private data.
+- Reject forged amounts, free-text names, invalid email and oversized input.
+- Separate the private lead and send only the canonical report URL.
+- Generate a share link with no email.
+- Preserve the URL after absent or failing email service.
+- Fail closed on missing configuration, Redis outage and throttling.
+- Suppress email after failed persistence.
+- Reject invalid identifiers and contaminated snapshots, and distinguish missing records.
+
+Hosted verification requires the migrated database, configured Redis, a verified sender and a controlled inbox. Check that browser roles cannot read either table or execute save_report, that the public HTML and social preview exclude private fields, and that an accepted message arrives with the correct URL.
+
+## Intake test scope
 
 Run only this phase with `npm run test -- src/schemas/intake.test.ts src/services/intake`. The tests use synthetic responses and mocked HTTP. Wasmoon executes the production Lua scripts against simulated Redis commands. The tests do not verify network behavior, actual Redis expiry, edge headers, live OpenAI output quality or provider billing.
 

@@ -1,3 +1,4 @@
+import { readJson } from "../read-json";
 import { z } from "zod";
 import { extraction, failureCodes, intakeRequest } from "../../schemas/intake";
 import { maxOutput, modelId, usageCost } from "./cost";
@@ -11,35 +12,6 @@ const statuses = {
 const headers = { "Cache-Control": "no-store" };
 function failure(error: z.infer<typeof failureCodes>) {
   return Response.json({ error }, { status: statuses[error], headers });
-}
-
-async function readDescription(request: Request) {
-  const size = 12_500; // 2,000 UTF-16 units even if escaped as JSON \uXXXX.
-  if (!request.body || Number(request.headers.get("content-length")) > size ||
-      request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json" ||
-      request.headers.get("sec-fetch-site") === "cross-site") return null;
-  const reader = request.body.getReader();
-  let timedOut = false;
-  const timer = setTimeout(() => { timedOut = true; void reader.cancel().catch(() => {}); }, 3000);
-  try {
-    const bytes = new Uint8Array(size);
-    let offset = 0;
-    while (true) {
-      const chunk = await reader.read();
-      if (timedOut) return null;
-      if (chunk.done) break;
-      if (offset + chunk.value.length > size) return null;
-      bytes.set(chunk.value, offset);
-      offset += chunk.value.length;
-    }
-    const body = new TextDecoder("utf-8", { fatal: true }).decode(bytes.subarray(0, offset));
-    return intakeRequest.parse(JSON.parse(body)).description;
-  } catch {
-    return null;
-  } finally {
-    clearTimeout(timer);
-    void reader.cancel().catch(() => {});
-  }
 }
 
 const completed = z.object({
@@ -82,7 +54,7 @@ async function extract(description: string, key: string, reconcile: (cost: bigin
 }
 
 export async function handleIntake(request: Request, environment: unknown) {
-  const description = await readDescription(request);
+  const description = intakeRequest.safeParse(await readJson(request, 12_500)).data?.description;
   if (!description) return failure("invalid");
   const config = configSchema.safeParse(environment);
   if (!config.success) return failure("unavailable");

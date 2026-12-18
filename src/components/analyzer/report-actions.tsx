@@ -1,5 +1,6 @@
+import { SaveReport } from "./share";
 import { useState } from "react";
-import { Bell, Check, ChevronDown, Copy, Handshake } from "lucide-react";
+import { Bell, Check, Copy, Handshake } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { dollars, type Report } from "@/lib/analyzer/report";
 
@@ -54,16 +55,7 @@ export function NextStep({ report }: { report: Report }) {
         <strong className="amount text-foreground">{dollars(commitment.monthly)}/mo</strong>, bringing the estimate to{" "}
         <span className="amount text-foreground">{dollars(commitment.cost)}/mo</span>. Excluded from the totals above.
       </p>
-      {(alerts || consult) && <details className="mt-3 border-t border-white/15">
-        <summary className="text-indigo-200">
-          {alerts ? "Tell me when prices drop · Coming soon" : "Prepare for a consultation"}
-          <ChevronDown className="toggle shrink-0" size={16} aria-hidden />
-        </summary>
-        <p className="text-muted-foreground">
-          {alerts ? "Email alerts aren’t available yet. Check the provider pricing links below for changes, then revisit this estimate when the snapshot updates."
-            : "Booking isn’t available here yet. Copy your estimate and bring a recent invoice, minimum monthly volume and latency requirements to a pricing discussion."}
-        </p>
-      </details>}
+      <SaveReport report={report} />
     </Card>
   );
 }

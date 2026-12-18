@@ -3,13 +3,13 @@ import { isIP } from "node:net";
 import { z } from "zod";
 import type { Evaluate } from "./ledger";
 
-export const configSchema = z.object({
-  OPENAI_API_KEY: z.string().trim().min(1),
+export const redisConfig = z.object({
   UPSTASH_REDIS_REST_URL: z.url({ protocol: /^https$/, hostname: /^[a-z0-9-]+\.upstash\.io$/ }),
   UPSTASH_REDIS_REST_TOKEN: z.string().trim().min(1),
   VERCEL: z.string().optional(),
 });
-export type Config = z.infer<typeof configSchema>;
+export const configSchema = redisConfig.extend({ OPENAI_API_KEY: z.string().trim().min(1) });
+export type Config = z.infer<typeof redisConfig>;
 
 export function ipBucket(headers: Headers, config: Config) {
   // Only Vercel's edge may supply an address. Untrusted hosts share a
