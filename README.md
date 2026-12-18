@@ -1,6 +1,6 @@
 # TokenLens
 
-TokenLens is a free LLM cost optimizer in development for engineers and founders who pay for model APIs. The landing page lets visitors explore a sample report and compare four ways to reduce spend before the analyzer is available.
+TokenLens is a free LLM cost optimizer for engineers and founders who pay for model APIs. Enter your workload to compare models, caching, batching and routing at published rates.
 
 ## Run locally
 
@@ -21,7 +21,9 @@ GitHub Actions runs the first three checks on pull requests and pushes to main.
 
 ## Current scope
 
-The landing page at `/` includes four expandable examples and an FAQ. All figures are illustrative. `/analyzer` links back to the sample report and accepts no workload data.
+The landing page at `/` includes an illustrative report. Open `/analyzer` and try the editable example, or use **Clear all** to start blank. Add a workload per task, adjust advanced settings and select **Analyze costs**. Review the alternatives and expand the strategy and source sections. **Edit workloads** returns to the form.
+
+Drafts stay in local browser storage when available. Avoid sensitive workload names on shared devices. Clearing removes the saved draft. A fresh visit without a saved draft starts with the sample. Copying a summary exports only the estimated totals and assumptions note. The results fragment is local navigation and cannot share a report with someone else.
 
 The offline TypeScript engine validates workloads, compares 19 model endpoints and reports independent savings separately from Meterline's hypothetical commitment. It has no network or API key dependency. See [tariffs](PRICING_SOURCES.md), [quality judgments](MODEL_TIERS.md), [engine usage](ARCHITECTURE.md#engine-contract) and [tests](TESTS.md).
 

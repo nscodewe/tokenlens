@@ -6,11 +6,19 @@ Next.js App Router lets us prerender the landing page while keeping future intak
 
 ## Current implementation
 
-- `src/app` statically renders the landing page and the `/analyzer` placeholder. The root layout shares navigation, footer, metadata and Geist fonts. Tailwind v4 theme variables define a dark palette, with a darker action fill for white text.
+- `src/app` statically renders the landing page and analyzer shell. The root layout shares navigation, footer, metadata and Geist fonts. Tailwind v4 theme variables define a dark palette, with a darker action fill for white text.
 - `components.json` maps shadcn/ui to the existing TypeScript aliases and selects Lucide. Components can be added individually as needed. `src/lib/utils.ts` combines conditional classes and resolves conflicting Tailwind utilities.
 - `src/schemas/token-count.ts` accepts nonnegative safe integers only. Rejecting fractional, coerced and unsafe inputs protects count precision. Colocated Vitest tests use Node because validation needs no browser.
 - `src/components/ui` holds the shadcn/ui card primitives and a shared link styled as a button. `src/components/landing` contains the page sections. Native disclosures handle keyboard interaction. The illustrative chart uses inline SVG and a text summary to avoid shipping chart code for static artwork.
 - `src/data` holds the [pricing snapshot](PRICING_SOURCES.md) and [quality matrix](MODEL_TIERS.md). The pure `src/engine` modules consume these records and the schemas. The landing sample remains independent of the engine.
+
+## Manual analyzer
+
+The client editor restores `tokenlens.workloads` after hydration. The version 1 Zod envelope holds field strings, optional names and scenario settings. It allows blanks during editing and checks completed fields against the engine schemas. Invalid edits leave the last saved version in place. Missing storage permissions only affect persistence.
+
+The live estimate calls the engine's baseline and tariff functions. Submission runs the full optimizer locally. The report adapter converts money into decimal USD strings at full precision and counts into strings where needed. Only bounded relative bar lengths use floating point. Recharts loads with the results and the exact signed amounts remain readable as text. The $50 and $1,000 boundaries use the original integer amounts.
+
+The editor and report use URL fragments for local navigation. Copying a summary, inspecting pricing links and opening consultation guidance work locally. There is no report identifier, external submission or email collection.
 
 ## Engine contract
 
@@ -70,8 +78,8 @@ Money is bigint in trillionths of a US dollar. Decimal per-million rates are acc
 
 1. Offer manual entry and plain-English intake. Use an LLM only to extract structured workload lines on the server. Validate the response with Zod, flag inferred values and let the visitor edit and confirm them before calculation. Keep manual entry available on failure.
 2. Pass confirmed workload lines to the engine above. Report missing rates explicitly.
-3. Render results in Server Components. Keep Recharts and browser interactions in small Client Components that consume already calculated values.
+3. Reuse the report presentation data when adding saved reports and a separate sanitized public view.
 
 The engine must remain independent of React, Next.js, network calls and environment state so identical inputs can be tested and reproduced offline.
 
-The planned analyzer will show free results before offering an optional email save. Public reports must exclude email and company name. The current landing page sends no LLM requests and accepts no workload or contact details.
+The analyzer shows free results. Any future email save must be optional and appear after results. Public reports must exclude email and company name.

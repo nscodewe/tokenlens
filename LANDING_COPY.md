@@ -51,7 +51,7 @@ Illustrative monthly spend from January through June. The optimized scenario sta
 
 ## Supported providers
 
-### Planned provider support
+### Providers in the price catalog
 
 OpenAI · Anthropic · Google · Mistral · DeepSeek · Together AI
 
@@ -59,7 +59,7 @@ OpenAI · Anthropic · Google · Mistral · DeepSeek · Together AI
 
 ### Describe your workload
 
-Describe your tasks in plain English or enter each model, monthly request volume and average input and output tokens per request.
+Choose a model and task, then enter monthly requests and average input and output tokens per request.
 
 ### Review optimization opportunities
 
@@ -99,11 +99,11 @@ The preview uses illustrative figures. Actual savings will depend on your usage,
 
 ### Is my data stored?
 
-This preview doesn’t collect or store workload data. The analyzer is still in development, and there’s no form to submit usage or API keys.
+TokenLens saves your draft in this browser when local storage is available. Use Clear all to erase it. The analyzer runs locally and never needs your API keys.
 
 ### Is TokenLens free?
 
-Yes. You can explore the sample report for free today. When the analyzer launches, you’ll see your results for free without signing in. You’ll only need an email address if you choose to save a report.
+Yes. Configure workloads and see the full estimate without signing in or entering an email address.
 
 ### Will cheaper models reduce quality?
 
@@ -111,7 +111,7 @@ They can. Test a candidate on your own examples, especially edge cases. Keep the
 
 ### How are model prices sourced?
 
-The plan is to use published provider pricing with a source link, effective date, currency and billing unit for each rate. The sample report uses no live prices.
+The analyzer uses a dated snapshot of public provider rates. Each report includes links to pricing sources so you can check for changes.
 
 ## Final CTA and footer
 

@@ -4,7 +4,7 @@ Run `npm ci` once, then `npm run test` from the repository root. To see individu
 
 ## Inventory
 
-Vitest runs 63 cases across five files. Parameterized inputs count as separate cases. The suite checks stored prices against local documentation. It cannot detect later changes on provider websites.
+Vitest runs 83 cases across seven files. Parameterized inputs count as separate cases. The suite checks stored prices against local documentation. It cannot detect later changes on provider websites.
 
 ### src/schemas/token-count.test.ts (10)
 
@@ -57,6 +57,24 @@ Vitest runs 63 cases across five files. Parameterized inputs count as separate c
 11. Maximum safe request count and unsafe-value rejection.
 12. Reconciliation over all 19 models and six tasks, including request conservation and signed contribution totals.
 
+### src/lib/analyzer/draft.test.ts (11)
+
+- Restore versioned drafts with names, incomplete fields and policy overrides, then clear the saved record.
+- Reject six invalid payloads covering malformed JSON, null, wrong version, invalid number syntax, mismatched provider and invalid storage hours.
+- Recover from storage failures when reading, writing and clearing.
+- Keep the previous saved draft when the new input exceeds safe integer bounds.
+- Duplicate a line, change provider independently and calculate both workloads.
+- Restore zero lines and block analysis until a workload is added.
+
+### src/lib/analyzer/report.test.ts (9)
+
+- Preserve very large and signed sub-cent amounts as decimal strings.
+- Round-trip an extreme report through JSON and compare its annual amount and live preview with the engine.
+- Handle a zero baseline, finite zero-width chart bars and small residual percentages.
+- Treat an efficient workload as eligible for price watching independently of Meterline savings.
+- Return zero alternatives when no other candidate fits.
+- Check amounts one trillionth of a dollar below $50, exactly $50, exactly $1,000 and one trillionth above $1,000.
+
 ## Scope
 
-These suites exercise deterministic code and manual workload validation. The assignment also requires two tests specifically validating extracted LLM output. Those remain pending until the intake contract exists. Manual workload tests are counted separately.
+These suites exercise deterministic code, draft persistence and report presentation data. Browser walkthroughs are separate from Vitest. The assignment also requires two tests specifically validating extracted LLM output. Those remain pending until the intake contract exists.

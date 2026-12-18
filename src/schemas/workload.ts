@@ -33,8 +33,9 @@ export const workloadLineSchema = z.strictObject({
   }
 });
 
+export const lineLimit = 100;
 export const workloadSchema = z.strictObject({
-  lines: z.array(workloadLineSchema).min(1).max(100),
+  lines: z.array(workloadLineSchema).min(1).max(lineLimit),
 });
 
 // Estimates only. Apply the same assumptions to every comparison in a run.
