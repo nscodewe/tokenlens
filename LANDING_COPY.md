@@ -99,7 +99,7 @@ The preview uses illustrative figures. Actual savings will depend on your usage,
 
 ### Is my data stored?
 
-TokenLens saves your draft in this browser when local storage is available. Use Clear all to erase it. The analyzer runs locally and never needs your API keys.
+TokenLens saves your draft in this browser when local storage is available. Use Clear all to erase it. Calculations run locally. If you choose AI-assisted entry, we send your description to OpenAI for extraction. Never include secrets.
 
 ### Is TokenLens free?
 

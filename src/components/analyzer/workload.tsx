@@ -4,7 +4,7 @@ import { findModel, models, providers } from "@/data/pricing";
 import { requirements, tasks } from "@/data/quality";
 import { providerFields, type DraftLine, type Policy } from "@/lib/analyzer/draft";
 import { groupDigits, providerNames, taskNames } from "@/lib/analyzer/report";
-import { Choice, Numeric } from "./fields";
+import { Choice, Inferred, Numeric } from "./fields";
 
 type Errors = Record<string, string>;
 const qualities = {
@@ -13,13 +13,13 @@ const qualities = {
   economy: "Economy · Cheapest that works",
 };
 
-export function Workload({ index, line, errors, change, duplicate, remove }: {
+export function Workload({ index, line, errors, change, duplicate, remove, inferred }: {
   index: number; line: DraftLine; errors: Errors; change: (update: Partial<DraftLine>) => void;
-  duplicate?: () => void; remove: () => void;
+  duplicate?: () => void; remove?: () => void; inferred?: (keyof DraftLine)[];
 }) {
   const options = models.filter(m => m.provider === line.provider);
   const model = findModel(line.provider, line.modelId)!;
-  const field = (key: keyof DraftLine) => ({ id: index + "-" + key, error: errors[index + "-" + key] });
+  const field = (key: keyof DraftLine) => ({ inferred: inferred?.includes(key), id: index + "-" + key, error: errors[index + "-" + key] });
   const title = `Workload ${index + 1}`;
   return (
     <Card className="scroll-mt-5" id={"workload-" + index} role="group" aria-label={title}>
@@ -29,16 +29,17 @@ export function Workload({ index, line, errors, change, duplicate, remove }: {
         </span>
         <label className="min-w-0 flex-1 max-[420px]:order-last max-[420px]:basis-full">
           <span className="sr-only">Workload name (optional)</span>
+          {inferred?.includes("name") && <Inferred />}
           <input className="w-full rounded-md border border-transparent bg-transparent px-1.5 py-1.5 text-base font-semibold placeholder:font-normal placeholder:text-muted-foreground hover:border-border focus:bg-muted max-[420px]:border-border"
             maxLength={80} placeholder="Workload name (optional)" id={index + "-name"}
             value={line.name} onChange={e => change({ name: e.target.value })} />
         </label>
-        <div className="flex gap-1">
+        {remove && <div className="flex gap-1">
           <button type="button" className="quiet" title="Duplicate workload" aria-label={"Duplicate " + title}
             disabled={!duplicate} onClick={duplicate}><Copy size={17} aria-hidden /></button>
           <button type="button" className="quiet hover:text-rose-300!" title="Remove workload" aria-label={"Remove " + title}
             onClick={remove}><Trash2 size={17} aria-hidden /></button>
-        </div>
+        </div>}
       </CardHeader>
       <CardContent className="space-y-5 py-5 sm:py-6">
         <div className="grid gap-4 sm:grid-cols-2">

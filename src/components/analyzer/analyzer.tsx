@@ -8,6 +8,7 @@ import { lineLimit } from "@/schemas/workload";
 import { appendLine, isExample, newDraft, persistDraft, restoreDraft, validateDraft, type Draft, type DraftStatus } from "@/lib/analyzer/draft";
 import { analyze, dollars, groupDigits, preview } from "@/lib/analyzer/report";
 import { Workload, Advanced } from "./workload";
+import { AiIntake } from "./ai-intake";
 import { Dashboard } from "./dashboard";
 
 const statuses: Record<DraftStatus, string> = {
@@ -70,6 +71,8 @@ const subscribeToHydration = () => () => {};
 function Editor() {
   const [state, setState] = useState(restoreDraft);
   const { draft, status } = state;
+  const [assisted, setAssisted] = useState(false);
+  const [fallback, setFallback] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [touched, setTouched] = useState<string[]>([]);
   const { valid, errors } = validateDraft(draft);
@@ -135,52 +138,80 @@ function Editor() {
   }} />;
 
   return (
-    <form noValidate onSubmit={submit} onBlur={e => {
-      const id = e.target.id;
-      if (id && !touched.includes(id)) setTouched([...touched, id]);
-    }}>
+    <>
       <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 tabIndex={-1} id="configure">Workload analyzer</h1>
           <p className="mt-2 text-base text-muted-foreground">Estimate your AI spend and compare lower-cost options for each task.</p>
         </div>
-        <div className="flex gap-2">
-          <button type="button" className="quiet" onClick={() => replace(false)}>
-            <RotateCcw size={15} aria-hidden /> Clear all
-          </button>
-          <button type="button" className="action" onClick={() => replace(true)}>
-            <FlaskConical size={16} aria-hidden /> Load example
-          </button>
-        </div>
-      </div>
-      <p role="status" className="-mt-2 mb-4 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-        {isExample(draft) && <span className="text-indigo-300">{statuses.example}</span>}
-        {status === "saved" && <CheckCheck size={16} className="text-savings" aria-hidden />}
-        {status !== "example" && statuses[status]}
-      </p>
-      <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(19rem,1fr)] lg:gap-8">
-        <div className="min-w-0 space-y-4">
-          {draft.lines.map((line, index) => (
-            <Workload key={index} line={line} index={index} errors={visible}
-              change={patch => update({ ...draft, lines: draft.lines.map((l, i) => i === index ? { ...l, ...patch } : l) })}
-              duplicate={draft.lines.length < lineLimit ? () => append(index) : undefined}
-              remove={() => {
-                update({ ...draft, lines: draft.lines.filter((_, i) => i !== index) });
-                setTouched([]);
-                requestAnimationFrame(() => document.getElementById("add-workload")?.focus());
-              }} />
+        <div role="group" aria-label="Input mode" className="inline-flex gap-1 rounded-xl border bg-card p-1">
+          {["Manual", "AI-assisted"].map((title, index) => (
+            <button type="button" key={title} aria-pressed={assisted === !!index}
+              className={assisted === !!index ? "action bg-indigo-500/20! text-indigo-100" : "quiet"}
+              onClick={() => { setAssisted(!!index); setFallback(""); }}>{title}</button>
           ))}
-          {!draft.lines.length && <p className="rounded-lg border p-6 text-center">No workloads yet. Add a workload or load the example.</p>}
-          <button className="action w-full border-dashed! py-3 text-indigo-200" id="add-workload" type="button"
-            disabled={draft.lines.length >= lineLimit} onClick={() => append()}>
-            <CirclePlus aria-hidden size={17} /> {draft.lines.length >= lineLimit ? "Workload limit reached" : "Add workload"}
-          </button>
-          <Advanced policy={draft.policy} errors={visible} change={policy => update({ ...draft, policy })} />
-          {submitted && !valid && <p role="alert" className="text-rose-300">{errors.lines || "Check the highlighted fields before analyzing."}</p>}
         </div>
-        <Summary totals={valid ? preview(valid.workload.lines, valid.policy) : null} count={draft.lines.length} />
       </div>
-    </form>
+      {assisted ? <AiIntake
+        fallback={reason => {
+          setAssisted(false);
+          setFallback(reason);
+          requestAnimationFrame(() => document.getElementById("fallback")?.focus());
+        }}
+        accept={lines => {
+          update({ ...draft, lines });
+          setSubmitted(false);
+          setTouched([]);
+          setAssisted(false);
+          requestAnimationFrame(() => document.getElementById("configure")?.focus());
+        }}
+      /> : <form noValidate onSubmit={submit} onBlur={e => {
+        const id = e.target.id;
+        if (id && !touched.includes(id)) setTouched([...touched, id]);
+      }}>
+        {fallback && <p id="fallback" tabIndex={-1} role="alert" className="mb-5 rounded-lg border border-amber-300/30 bg-amber-300/5 p-4 text-amber-100">
+          {fallback} Continue manually below. Your draft is unchanged.
+        </p>}
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <p role="status" className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+            {isExample(draft) && <span className="text-indigo-300">{statuses.example}</span>}
+            {status === "saved" && <CheckCheck size={16} className="text-savings" aria-hidden />}
+            {status !== "example" && statuses[status]}
+          </p>
+          <div className="flex gap-2">
+            <button type="button" className="quiet" onClick={() => replace(false)}>
+              <RotateCcw size={15} aria-hidden /> Clear all
+            </button>
+            <button type="button" className="action" onClick={() => replace(true)}>
+              <FlaskConical size={16} aria-hidden /> Load example
+            </button>
+          </div>
+        </div>
+
+        <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(19rem,1fr)] lg:gap-8">
+          <div className="min-w-0 space-y-4">
+            {draft.lines.map((line, index) => (
+              <Workload key={index} line={line} index={index} errors={visible}
+                change={patch => update({ ...draft, lines: draft.lines.map((l, i) => i === index ? { ...l, ...patch } : l) })}
+                duplicate={draft.lines.length < lineLimit ? () => append(index) : undefined}
+                remove={() => {
+                  update({ ...draft, lines: draft.lines.filter((_, i) => i !== index) });
+                  setTouched([]);
+                  requestAnimationFrame(() => document.getElementById("add-workload")?.focus());
+                }} />
+            ))}
+            {!draft.lines.length && <p className="rounded-lg border p-6 text-center">No workloads yet. Add a workload or load the example.</p>}
+            <button className="action w-full border-dashed! py-3 text-indigo-200" id="add-workload" type="button"
+              disabled={draft.lines.length >= lineLimit} onClick={() => append()}>
+              <CirclePlus aria-hidden size={17} /> {draft.lines.length >= lineLimit ? "Workload limit reached" : "Add workload"}
+            </button>
+            <Advanced policy={draft.policy} errors={visible} change={policy => update({ ...draft, policy })} />
+            {submitted && !valid && <p role="alert" className="text-rose-300">{errors.lines || "Check the highlighted fields before analyzing."}</p>}
+          </div>
+          <Summary totals={valid ? preview(valid.workload.lines, valid.policy) : null} count={draft.lines.length} />
+        </div>
+      </form>}
+    </>
   );
 }
 

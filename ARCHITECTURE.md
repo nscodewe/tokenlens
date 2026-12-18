@@ -2,7 +2,7 @@
 
 ## Stack choice
 
-Next.js App Router lets us prerender the landing page while keeping future intake and email credentials in server routes in the same TypeScript project. React Server Components suit the mostly static preview. Tailwind and shadcn/ui let us share accessible styles and control markup without a dashboard template. Zod checks runtime inputs that TypeScript alone cannot verify.
+Next.js App Router lets us prerender the landing page while keeping intake credentials in server routes in the same TypeScript project. React Server Components suit the mostly static preview. Tailwind and shadcn/ui let us share accessible styles and control markup without a dashboard template. Zod checks runtime inputs that TypeScript alone cannot verify.
 
 ## Current implementation
 
@@ -18,7 +18,23 @@ The client editor restores `tokenlens.workloads` after hydration. The version 1 
 
 The live estimate calls the engine's baseline and tariff functions. Submission runs the full optimizer locally. The report adapter converts money into decimal USD strings at full precision and counts into strings where needed. Only bounded relative bar lengths use floating point. Recharts loads with the results and the exact signed amounts remain readable as text. The $50 and $1,000 boundaries use the original integer amounts.
 
-The editor and report use URL fragments for local navigation. Copying a summary, inspecting pricing links and opening consultation guidance work locally. There is no report identifier, external submission or email collection.
+The editor and report use URL fragments for local navigation. Copying a summary, inspecting pricing links and opening consultation guidance work locally. Reports have no public identifier. No report or email is submitted.
+
+## AI-assisted intake
+
+The manual editor remains the default. The separate intake component holds unconfirmed lines in memory. The server derives a strict JSON schema from the same Zod validation used in the browser. The catalog constrains IDs and the workload schema checks provider, limits and numerical constraints. The model reports inferred keys per line. No model tools, prior conversations or pricing data are passed. See [PROMPTS.md](PROMPTS.md).
+
+Only a confirmed review replaces draft lines, preserving advanced settings. The normal draft persistence and deterministic estimator then take over. Closing intake discards the raw text and unconfirmed fields. The server never writes descriptions to Redis or logs them. The request sets `store: false`. This is not a guarantee of zero provider retention.
+
+## Intake safety
+
+`POST /api/intake` accepts a JSON description only. The route is server-only and returns no-store responses. A 12,500-byte streaming ceiling accommodates JSON escaping of 2,000 UTF-16 units. Body reading has a three-second deadline. Six lines, 2,048 output tokens and 15 seconds bound one extraction. Each Redis request has 2.5 seconds. No automatic retries or redirects. A refusal, incomplete answer, invalid response, timeout or upstream error returns a generic reason and the existing manual draft.
+
+1. Use [Vercel's trusted forwarding header](https://vercel.com/docs/headers/request-headers#x-vercel-forwarded-for) only on Vercel. HMAC the address with a server secret. Ignore user-supplied forwarding headers on other hosts and share one bucket there. Use direct Vercel ingress, with no custom trusted proxy overwrites. Missing or malformed addresses also share the restrictive bucket.
+2. Run [EVAL](https://upstash.com/docs/redis/sdks/ts/commands/scripts/eval) through [Upstash REST](https://upstash.com/docs/redis/features/restapi). One script admits at most five valid attempts per IP per fixed 60-second window starting with the first request. This permits corrections while limiting bursts. A 25-second lease allows only one active provider call per IP, expiring after crashes. The same script checks and charges the global UTC-day ledger before dispatch. A common Redis hash tag keeps the keys together. All monetary sums are exact integer pico-USD below 2^53 in Lua and bigint in TypeScript.
+3. As checked 2026-12-18, [GPT-6 Luna](https://developers.openai.com/api/docs/models/gpt-6-luna) supports [structured output](https://developers.openai.com/api/docs/guides/structured-outputs). Use global Standard prices with default 30-minute cache writes. Reuse the registry's [rates](https://developers.openai.com/api/docs/pricing). Reserve even a full 1,050,000-token context at the long write rate plus all allowed output. (1,050,000 × $0.25 + 2,048 × $0.75) / 1,000,000 = **$0.264036**. This deliberately overstates normal requests and includes schema overhead without relying on a tokenizer estimate. At most 18 outstanding full reservations can coexist. When the next hold would exceed $5, return 429 without calling the model. Capacity returns on reconciliation or the next UTC day. The conservative bound can leave a small unspendable balance.
+4. Use [reported token usage](https://developers.openai.com/api/docs/guides/prompt-caching) for reads, writes, other input and output. If write counts are omitted, price all non-reads as writes. A second script consumes a unique hold once and credits only the difference, even on invalid output with valid usage. Unknown charges, failed requests and interruptions get no speculative refund. A lost settlement acknowledgement cannot trigger a second credit. Fail closed on Redis errors.
+5. Charge to the UTC reservation day. Avoid dispatch in the final 30 seconds or across a date change. Late settlement references the original ledger, retained for 48 hours after the latest hold. Hosts need synchronized clocks. Use **one dedicated key, one shared durable ledger, eviction disabled**, no manual key deletion, no alternate callers and no regional or priority premiums. Monitor provider changes and disable intake before changing rates, key scope or ledger. The application cap covers visitor model usage under these assumptions. It cannot control unrelated API clients, provider repricing, Redis data loss or hosting costs.
 
 ## Engine contract
 
@@ -76,9 +92,7 @@ Money is bigint in trillionths of a US dollar. Decimal per-million rates are acc
 
 ## Planned architecture
 
-1. Offer manual entry and plain-English intake. Use an LLM only to extract structured workload lines on the server. Validate the response with Zod, flag inferred values and let the visitor edit and confirm them before calculation. Keep manual entry available on failure.
-2. Pass confirmed workload lines to the engine above. Report missing rates explicitly.
-3. Reuse the report presentation data when adding saved reports and a separate sanitized public view.
+Reuse the report presentation data when adding saved reports and a separate sanitized public view.
 
 The engine must remain independent of React, Next.js, network calls and environment state so identical inputs can be tested and reproduced offline.
 

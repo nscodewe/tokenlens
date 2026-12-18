@@ -3,13 +3,17 @@ import type { ReactNode } from "react";
 import { groupDigits } from "@/lib/analyzer/report";
 import { useState } from "react";
 
-type FieldProps = { id: string; label: string; help?: string; error?: string };
+type FieldProps = { id: string; label: string; inferred?: boolean; help?: string; error?: string };
 
-function Field({ id, label, help, error, children }: FieldProps & { children: ReactNode }) {
+export function Inferred() {
+  return <span className="inline-block rounded bg-amber-300/10 px-1.5 py-0.5 text-xs font-medium text-amber-200">Inferred</span>;
+}
+
+function Field({ id, label, inferred, help, error, children }: FieldProps & { children: ReactNode }) {
   return (
     <div className="relative min-w-0">
       <div className="mb-1.5 flex items-center gap-1 font-medium">
-        <label htmlFor={id}>{label}</label>
+        <label htmlFor={id}>{label} {inferred && <Inferred />}</label>
         {help && <>
           <button type="button" className="hint inline-grid size-6 shrink-0 place-items-center text-muted-foreground hover:text-white"
             aria-label={`About ${label}`} aria-describedby={id + "-help"}

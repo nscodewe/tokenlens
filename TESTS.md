@@ -4,7 +4,7 @@ Run `npm ci` once, then `npm run test` from the repository root. To see individu
 
 ## Inventory
 
-Vitest runs 83 cases across seven files. Parameterized inputs count as separate cases. The suite checks stored prices against local documentation. It cannot detect later changes on provider websites.
+Vitest runs 120 cases across ten files. Parameterized inputs count as separate cases. The suite checks stored prices against local documentation. It cannot detect later changes on provider websites.
 
 ### src/schemas/token-count.test.ts (10)
 
@@ -75,6 +75,37 @@ Vitest runs 83 cases across seven files. Parameterized inputs count as separate 
 - Return zero alternatives when no other candidate fits.
 - Check amounts one trillionth of a dollar below $50, exactly $50, exactly $1,000 and one trillionth above $1,000.
 
+### src/schemas/intake.test.ts (16)
+
+- Preserve independent inferred-field lists across multiple lines.
+- Reject fourteen bad fields in the second line. The cases cover a mismatched provider, generic model ID, excessive output, string request count, negative input, excessive decimal precision, percentage over 100, invalid quality and task, missing inference metadata, unknown or duplicate inference keys, unsolicited cost and oversized name.
+- Reject empty results, seven workloads and unsolicited recommendations.
+
+### src/services/intake/ledger.test.ts (6)
+
+- Race 100 distinct buckets against the shared $5 budget with no responses.
+- Reject overlapping requests for the same IP and release the lease on settlement.
+- Deny the sixth attempt in one window.
+- Verify exact-cap admission, partial refunds, overcharging rejection and duplicate settlement protection.
+- Isolate late settlement and refuse dispatch during UTC rollover.
+- Check reads, writes, ordinary and output charges across the long-context threshold, missing writes and inconsistent telemetry.
+
+### src/services/intake/handler.test.ts (15)
+
+- Verify reserve → bounded structured extraction → usage settlement and no-store output.
+- Reject malformed, oversized, extra and blank inputs before network access.
+- Fail closed for missing provider or Redis credentials.
+- Block three distinct reservation responses (IP limit, budget and unknown).
+- Hide Upstash failures without making a provider request.
+- Reconcile three billed failures (incomplete, refusal and malformed JSON).
+- Keep the hold for absent or inconsistent usage, provider HTTP errors and network failures.
+- Abort a timed-out provider call without retry or refund.
+- Fall back after an unconfirmed settlement.
+- Ignore spoofed headers outside the Vercel trust boundary and hash addresses.
+- Compare the exact runtime instructions and generated JSON schema with PROMPTS.md.
+
 ## Scope
 
-These suites exercise deterministic code, draft persistence and report presentation data. Browser walkthroughs are separate from Vitest. The assignment also requires two tests specifically validating extracted LLM output. Those remain pending until the intake contract exists.
+Run only this phase with `npm run test -- src/schemas/intake.test.ts src/services/intake`. The tests use synthetic responses and mocked HTTP. Wasmoon executes the production Lua scripts against simulated Redis commands. The tests do not verify network behavior, actual Redis expiry, edge headers, live OpenAI output quality or provider billing.
+
+For a separate live smoke test use an isolated deployment with dedicated credentials as described in README.md. Check a two-task example, edit an inferred field, confirm and compare with manual entry. Check usage against the provider console and the UTC Redis total. Verify repeat calls receive 429, the rate window expires and missing credentials leave the manual draft intact. Live calls incur charges.
